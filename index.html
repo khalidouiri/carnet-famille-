@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Le Carnet — Gourmandise & Famille</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2F3E2E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+:root{
+  --paper:#F6F1E4;
+  --paper-2:#EFE7D4;
+  --ink:#2A2620;
+  --green:#2F3E2E;
+  --green-2:#3E5240;
+  --mustard:#D98E2B;
+  --mustard-2:#B5701A;
+  --plum:#7A3B4A;
+  --plum-2:#5C2C38;
+  --line:#D8CCAE;
+  --good:#4C6B4F;
+  --warn:#B5701A;
+  --bad:#7A3B4A;
+  --radius:14px;
+  --shadow:0 2px 10px rgba(42,38,32,0.08);
+  font-family:'Inter',-apple-system,sans-serif;
+}
+@font-face{font-family:'Fraunces';src:local('Georgia');}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);}
+body{-webkit-font-smoothing:antialiased;}
+h1,h2,h3{font-family:'Fraunces',Georgia,'Times New Roman',serif;font-weight:700;letter-spacing:-0.01em;margin:0;}
+.mono{font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;}
+button{font-family:inherit;cursor:pointer;}
+input,select,textarea{font-family:inherit;}
+
+#app{max-width:920px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;}
+
+/* HEADER */
+header.top{
+  background:var(--green);
+  color:var(--paper);
+  padding:22px 20px 70px 20px;
+  position:relative;
+  overflow:hidden;
+}
+header.top::after{
+  content:"";
+  position:absolute;left:0;right:0;bottom:0;height:40px;
+  background:var(--paper);
+  border-radius:50% 50% 0 0 / 100% 100% 0 0;
+  transform:scaleX(1.4);
+}
+.top-row{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:2;}
+.brand-eyebrow{font-size:11px;letter-spacing:0.18em;text-transform:uppercase;opacity:0.65;margin-bottom:4px;}
+header.top h1{font-size:30px;color:var(--paper);}
+.date-pill{
+  font-size:12px;background:rgba(255,255,255,0.12);padding:6px 12px;border-radius:20px;
+  white-space:nowrap;margin-top:4px;
+}
+
+/* TABS */
+nav.tabs{
+  display:flex;gap:4px;padding:0 14px;margin-top:-46px;position:relative;z-index:3;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+nav.tabs::-webkit-scrollbar{display:none;}
+nav.tabs button{
+  flex:0 0 auto;border:none;background:var(--paper-2);color:var(--ink);
+  padding:10px 16px;border-radius:12px 12px 0 0;font-size:13px;font-weight:600;
+  opacity:0.55;border-bottom:3px solid transparent;transition:all .15s;
+}
+nav.tabs button.active{
+  background:var(--paper);opacity:1;border-bottom:3px solid var(--mustard);
+}
+
+main{flex:1;padding:18px 16px 90px 16px;}
+.card{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;margin-bottom:16px;box-shadow:var(--shadow);
+}
+.card h2{font-size:18px;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.card h2 .num{color:var(--mustard-2);font-family:'JetBrains Mono',monospace;font-size:14px;}
+.muted{color:#7A7263;font-size:13px;}
+.row{display:flex;gap:10px;flex-wrap:wrap;}
+.row > *{flex:1;min-width:120px;}
+
+/* member selector pills */
+.member-pills{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.member-pill{
+  border:1.5px solid var(--line);background:var(--paper);padding:8px 14px;border-radius:20px;
+  font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;transition:all .15s;
+}
+.member-pill .dot{width:9px;height:9px;border-radius:50%;}
+.member-pill.active{border-color:transparent;color:#fff;}
+.member-pill.active.papa{background:var(--green-2);}
+.member-pill.active.maman{background:var(--plum);}
+.member-pill.active.rourou{background:var(--mustard);}
+
+label{display:block;font-size:12px;font-weight:600;color:#6b6354;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.04em;}
+input[type=text],input[type=number],input[type=date],select,textarea{
+  width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:9px;
+  font-size:14px;background:var(--paper);color:var(--ink);
+}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--mustard);outline-offset:1px;border-color:var(--mustard);}
+textarea{resize:vertical;min-height:60px;}
+.field{margin-bottom:12px;}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--green);color:#fff;border:none;padding:11px 18px;border-radius:9px;
+  font-size:14px;font-weight:600;transition:transform .1s, background .15s;
+}
+.btn:hover{background:var(--green-2);}
+.btn:active{transform:scale(0.97);}
+.btn.secondary{background:var(--paper-2);color:var(--ink);border:1.5px solid var(--line);}
+.btn.secondary:hover{background:var(--line);}
+.btn.danger{background:transparent;color:var(--bad);border:1.5px solid var(--bad);padding:6px 10px;font-size:12px;}
+.btn.small{padding:7px 12px;font-size:12px;}
+.btn:disabled{opacity:0.4;cursor:not-allowed;}
+
+/* nutrition bars */
+.metric{margin-bottom:12px;}
+.metric .top-line{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;}
+.metric .top-line .label{font-weight:600;color:#6b6354;text-transform:uppercase;letter-spacing:0.03em;}
+.metric .top-line .val{font-family:'JetBrains Mono',monospace;}
+.bar-track{height:9px;background:var(--paper-2);border-radius:6px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:6px;transition:width .4s ease;}
+
+.advice{
+  border-left:4px solid var(--mustard);background:#FCF6E9;padding:10px 14px;border-radius:0 8px 8px 0;
+  font-size:13.5px;margin-top:10px;line-height:1.5;
+}
+.advice.bad{border-color:var(--bad);background:#FBF0F1;}
+.advice.good{border-color:var(--good);background:#F0F5EE;}
+
+.entry-list{display:flex;flex-direction:column;gap:8px;}
+.entry{
+  display:flex;justify-content:space-between;align-items:center;
+  border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:var(--paper);
+}
+.entry .meta{font-size:12px;color:#7A7263;}
+.entry .name{font-weight:600;font-size:14px;}
+.entry .kcal{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--mustard-2);font-weight:700;}
+
+.chip-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.chip{
+  background:var(--paper-2);border:1px solid var(--line);border-radius:14px;padding:4px 10px;
+  font-size:12px;display:flex;align-items:center;gap:6px;
+}
+.chip button{background:none;border:none;color:var(--bad);font-weight:700;padding:0;font-size:13px;line-height:1;}
+
+table.consol{width:100%;border-collapse:collapse;font-size:13px;}
+table.consol th{text-align:left;color:#7A7263;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.03em;padding:6px 8px;border-bottom:2px solid var(--line);}
+table.consol td{padding:8px 8px;border-bottom:1px solid var(--paper-2);font-family:'JetBrains Mono',monospace;}
+table.consol td.name{font-family:inherit;font-weight:600;}
+
+.empty-state{text-align:center;padding:30px 10px;color:#a39a86;}
+.empty-state .glyph{font-size:32px;margin-bottom:8px;}
+
+footer.note{
+  text-align:center;font-size:11px;color:#a39a86;padding:14px;
+}
+
+.tabbar-mobile{display:none;}
+@media (max-width:640px){
+  header.top h1{font-size:24px;}
+  .row > *{min-width:100%;}
+}
+::selection{background:var(--mustard);color:#fff;}
+</style>
+</head>
+<body>
+
+<div id="authGate" style="display:flex;min-height:100vh;align-items:center;justify-content:center;background:var(--green);padding:20px;">
+  <div style="background:var(--paper);border-radius:18px;padding:32px 26px;max-width:380px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,0.25);">
+    <div style="font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--mustard-2);margin-bottom:6px;">Carnet de famille</div>
+    <h1 style="font-size:26px;margin-bottom:18px;">🌿 Le Carnet</h1>
+    <div id="authStep1">
+      <p class="muted" style="margin-bottom:16px;">Connectez-vous avec Google pour synchroniser les repas entre tous vos appareils.</p>
+      <button class="btn" id="googleSignInBtn" style="width:100%;">🔵 Se connecter avec Google</button>
+      <p class="muted" id="authError" style="color:var(--bad);margin-top:10px;"></p>
+    </div>
+    <div id="authStep2" style="display:none;">
+      <p class="muted" style="margin-bottom:6px;">Connecté en tant que <strong id="authUserEmail"></strong></p>
+      <p class="muted" style="margin-bottom:16px;">Entrez le <strong>code famille</strong> (un mot inventé une seule fois, ex : <span class="mono">bensalem2024</span>). Utilisez le même code sur tous vos téléphones et PC pour partager les données.</p>
+      <div class="field"><label>Code famille</label><input type="text" id="familyCodeInput" placeholder="ex : bensalem2024"></div>
+      <button class="btn" id="joinFamilyBtn" style="width:100%;">Rejoindre / créer ce foyer</button>
+      <button class="btn secondary" id="signOutBtn" style="width:100%;margin-top:8px;">Se déconnecter</button>
+    </div>
+  </div>
+</div>
+
+<div id="app" style="display:none;">
+
+  <header class="top">
+    <div class="top-row">
+      <div>
+        <div class="brand-eyebrow">Carnet de famille</div>
+        <h1>🌿 Le Carnet</h1>
+      </div>
+      <div style="text-align:right;">
+        <div class="date-pill" id="todayPill"></div>
+        <div class="date-pill" id="syncPill" style="margin-top:6px;cursor:pointer;">☁️ Synchronisé</div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="accueil" class="active">🏠 Accueil</button>
+    <button data-tab="profils">👤 Profils &amp; préférences</button>
+    <button data-tab="journal">🍽️ Saisie repas</button>
+    <button data-tab="bilan">📊 Consolidation</button>
+    <button data-tab="historique">🗒️ Historique</button>
+  </nav>
+
+  <main id="main"></main>
+
+  <footer class="note">Toutes les données restent sur cet appareil — aucune connexion requise.</footer>
+</div>
+
+<script>
+/* ============== DONNÉES ============== */
+const STORE_KEY = "carnet_famille_v1";
+const MEMBER_DEFS = [
+  {id:"papa", label:"Papa", cls:"papa", emoji:"👨"},
+  {id:"maman", label:"Maman", cls:"maman", emoji:"👩"},
+  {id:"rourou", label:"Rourou", cls:"rourou", emoji:"🧒"},
+];
+
+// Base d'aliments simplifiée : valeurs approximatives pour 100g
+const FOOD_DB = [
+  {n:"Riz blanc cuit", kcal:130, p:2.7, g:28, l:0.3, type:"féculent"},
+  {n:"Pâtes cuites", kcal:158, p:5.8, g:31, l:0.9, type:"féculent"},
+  {n:"Pain blanc", kcal:265, p:9, g:49, l:3.2, type:"féculent"},
+  {n:"Pomme de terre cuite", kcal:87, p:1.9, g:20, l:0.1, type:"féculent"},
+  {n:"Couscous cuit", kcal:112, p:3.8, g:23, l:0.2, type:"féculent"},
+  {n:"Poulet (blanc, cuit)", kcal:165, p:31, g:0, l:3.6, type:"viande"},
+  {n:"Viande de bœuf (cuite)", kcal:250, p:26, g:0, l:17, type:"viande"},
+  {n:"Agneau (cuit)", kcal:294, p:25, g:0, l:21, type:"viande"},
+  {n:"Œuf entier", kcal:155, p:13, g:1.1, l:11, type:"protéine"},
+  {n:"Poisson blanc (cuit)", kcal:105, p:23, g:0, l:1.2, type:"poisson"},
+  {n:"Sardines", kcal:208, p:25, g:0, l:11, type:"poisson"},
+  {n:"Lentilles cuites", kcal:116, p:9, g:20, l:0.4, type:"légumineuse"},
+  {n:"Pois chiches cuits", kcal:164, p:8.9, g:27, l:2.6, type:"légumineuse"},
+  {n:"Yaourt nature", kcal:61, p:3.5, g:4.7, l:3.3, type:"laitier"},
+  {n:"Fromage (type gouda)", kcal:356, p:25, g:2.2, l:27, type:"laitier"},
+  {n:"Lait demi-écrémé", kcal:46, p:3.4, g:5, l:1.6, type:"laitier"},
+  {n:"Tomate", kcal:18, p:0.9, g:3.9, l:0.2, type:"légume"},
+  {n:"Carotte", kcal:41, p:0.9, g:10, l:0.2, type:"légume"},
+  {n:"Courgette cuite", kcal:17, p:1.2, g:3.1, l:0.3, type:"légume"},
+  {n:"Salade verte", kcal:15, p:1.4, g:2.9, l:0.2, type:"légume"},
+  {n:"Pomme", kcal:52, p:0.3, g:14, l:0.2, type:"fruit"},
+  {n:"Banane", kcal:89, p:1.1, g:23, l:0.3, type:"fruit"},
+  {n:"Orange", kcal:47, p:0.9, g:12, l:0.1, type:"fruit"},
+  {n:"Dattes", kcal:282, p:2.5, g:75, l:0.4, type:"fruit"},
+  {n:"Amandes", kcal:579, p:21, g:22, l:50, type:"fruit_sec"},
+  {n:"Huile d'olive", kcal:884, p:0, g:0, l:100, type:"matière_grasse"},
+  {n:"Beurre", kcal:717, p:0.9, g:0.1, l:81, type:"matière_grasse"},
+  {n:"Sucre blanc", kcal:387, p:0, g:100, l:0, type:"sucre"},
+  {n:"Chocolat noir", kcal:546, p:7.8, g:46, l:31, type:"sucre"},
+  {n:"Pâtisserie (moyenne)", kcal:380, p:5, g:50, l:18, type:"sucre"},
+  {n:"Soda", kcal:42, p:0, g:10.6, l:0, type:"sucre"},
+  {n:"Tajine de légumes", kcal:95, p:2.5, g:12, l:4, type:"plat"},
+  {n:"Tajine de viande", kcal:180, p:15, g:6, l:11, type:"plat"},
+  {n:"Harira", kcal:90, p:5, g:13, l:2, type:"plat"},
+  {n:"Pizza", kcal:266, p:11, g:33, l:10, type:"plat"},
+];
+
+/* Objectifs nutritionnels journaliers par défaut (modifiables) */
+function defaultTargets(memberId){
+  if(memberId==="rourou") return {kcal:1600, p:40, g:200, l:55};
+  return {kcal:2200, p:70, g:250, l:75}; // adulte par défaut
+}
+
+/* ============== FIREBASE — CONFIGURATION ==============
+   👉 À FAIRE UNE SEULE FOIS (5 minutes) :
+   1. Allez sur https://console.firebase.google.com → "Ajouter un projet" (gratuit).
+   2. Dans le projet : "Authentication" → Sign-in method → activer "Google".
+   3. Dans le projet : "Firestore Database" → Créer une base → mode production.
+      Puis onglet "Règles", collez :
+        rules_version = '2';
+        service cloud.firestore {
+          match /databases/{database}/documents {
+            match /families/{familyId} {
+              allow read, write: if request.auth != null;
+            }
+          }
+        }
+   4. Paramètres du projet (⚙️) → "Vos applications" → Web (</>) → copiez l'objet de config.
+   5. Collez-le ci-dessous à la place du placeholder.
+=========================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "VOTRE_API_KEY",
+  authDomain: "VOTRE_PROJET.firebaseapp.com",
+  projectId: "VOTRE_PROJET",
+  storageBucket: "VOTRE_PROJET.appspot.com",
+  messagingSenderId: "VOTRE_SENDER_ID",
+  appId: "VOTRE_APP_ID"
+};
+
+let fbApp=null, fbAuth=null, fbDb=null, fbUser=null, familyCode=null, fbUnsub=null, syncing=false;
+let firebaseReady = FIREBASE_CONFIG.apiKey !== "VOTRE_API_KEY";
+
+function initFirebase(){
+  if(!firebaseReady) return;
+  fbApp = firebase.initializeApp(FIREBASE_CONFIG);
+  fbAuth = firebase.auth();
+  fbDb = firebase.firestore();
+  fbAuth.onAuthStateChanged(user=>{
+    fbUser = user;
+    if(user){
+      const savedCode = localStorage.getItem("carnet_family_code");
+      if(savedCode){
+        familyCode = savedCode;
+        startFamilySync();
+      } else {
+        showAuthStep2();
+      }
+    } else {
+      showAuthStep1();
+    }
+  });
+}
+
+function showAuthStep1(){
+  document.getElementById("authGate").style.display="flex";
+  document.getElementById("app").style.display="none";
+  document.getElementById("authStep1").style.display="block";
+  document.getElementById("authStep2").style.display="none";
+}
+function showAuthStep2(){
+  document.getElementById("authGate").style.display="flex";
+  document.getElementById("app").style.display="none";
+  document.getElementById("authStep1").style.display="none";
+  document.getElementById("authStep2").style.display="block";
+  document.getElementById("authUserEmail").textContent = fbUser?.email || "";
+  const savedCode = localStorage.getItem("carnet_family_code");
+  if(savedCode) document.getElementById("familyCodeInput").value = savedCode;
+}
+
+function startFamilySync(){
+  document.getElementById("authGate").style.display="none";
+  document.getElementById("app").style.display="flex";
+  localStorage.setItem("carnet_family_code", familyCode);
+  setSyncPill("☁️ Connexion…", false);
+
+  if(fbUnsub) fbUnsub();
+  const docRef = fbDb.collection("families").doc(familyCode);
+  fbUnsub = docRef.onSnapshot(snap=>{
+    if(snap.exists){
+      const remote = snap.data();
+      if(remote && remote.payload){
+        syncing = true;
+        state = JSON.parse(remote.payload);
+        localStorage.setItem(STORE_KEY, remote.payload);
+        render();
+        syncing = false;
+      }
+    } else {
+      // premier membre du foyer : initialiser le document distant avec l'état local
+      docRef.set({payload: JSON.stringify(state), updatedAt: Date.now(), updatedBy: fbUser.email});
+    }
+    setSyncPill("☁️ Synchronisé", false);
+  }, err=>{
+    console.error(err);
+    setSyncPill("⚠️ Hors-ligne (local)", true);
+  });
+}
+
+function setSyncPill(text, isWarn){
+  const el = document.getElementById("syncPill");
+  if(!el) return;
+  el.textContent = text;
+  el.style.background = isWarn ? "rgba(255,80,80,0.25)" : "rgba(255,255,255,0.12)";
+}
+
+/* ============== ÉTAT ============== */
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return {
+    members:{
+      papa:{prefs:{likedTypes:[], dislikes:"", favRecipes:[], allergies:""}, targets:defaultTargets("papa")},
+      maman:{prefs:{likedTypes:[], dislikes:"", favRecipes:[], allergies:""}, targets:defaultTargets("maman")},
+      rourou:{prefs:{likedTypes:[], dislikes:"", favRecipes:[], allergies:""}, targets:defaultTargets("rourou")},
+    },
+    entries:[] // {id, member, date, food, qty, kcal, p, g, l}
+  };
+}
+let state = loadState();
+
+function saveState(){
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  if(syncing) return; // évite de ré-écrire ce qu'on vient de recevoir
+  if(firebaseReady && familyCode && fbDb){
+    setSyncPill("☁️ Envoi…", false);
+    fbDb.collection("families").doc(familyCode).set({
+      payload: JSON.stringify(state), updatedAt: Date.now(), updatedBy: fbUser?.email || "inconnu"
+    }).then(()=> setSyncPill("☁️ Synchronisé", false))
+      .catch(()=> setSyncPill("⚠️ Erreur d'envoi", true));
+  }
+}
+
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function fmtDateFR(d){
+  const dt = new Date(d+"T00:00:00");
+  return dt.toLocaleDateString('fr-FR',{weekday:'short', day:'2-digit', month:'short'});
+}
+document.getElementById("todayPill").textContent = new Date().toLocaleDateString('fr-FR',{weekday:'long', day:'numeric', month:'long'});
+
+/* ============== ROUTAGE TABS ============== */
+let currentTab = "accueil";
+let currentMember = "papa";
+let journalMember = "papa";
+
+document.querySelectorAll("nav.tabs button").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    currentTab = btn.dataset.tab;
+    render();
+  });
+});
+
+function memberPillsHTML(activeId, groupName){
+  return `<div class="member-pills" data-group="${groupName}">` +
+    MEMBER_DEFS.map(m=>`<button class="member-pill ${m.cls} ${activeId===m.id?'active '+m.cls:''}" data-member="${m.id}" data-group="${groupName}">
+      <span>${m.emoji}</span>${m.label}
+    </button>`).join("") + `</div>`;
+}
+
+/* ============== CALCULS NUTRITION ============== */
+function entriesFor(memberId, dateFilter){
+  return state.entries.filter(e=> e.member===memberId && (!dateFilter || e.date===dateFilter));
+}
+function sumMacros(entries){
+  return entries.reduce((acc,e)=>{
+    acc.kcal+=e.kcal; acc.p+=e.p; acc.g+=e.g; acc.l+=e.l; return acc;
+  },{kcal:0,p:0,g:0,l:0});
+}
+function pct(val,target){ return target>0 ? Math.min(100, Math.round(val/target*100)) : 0; }
+
+function barColor(p){
+  if(p<60) return "var(--mustard)";
+  if(p<=110) return "var(--good)";
+  return "var(--bad)";
+}
+
+function adviceFor(memberId, totals, targets){
+  const msgs = [];
+  const kcalP = pct(totals.kcal, targets.kcal);
+  const sucreShare = totals.kcal>0 ? (totals.g>0 ? null:null) : null;
+
+  if(totals.kcal===0){
+    return [{type:"neutral", text:"Aucune entrée enregistrée aujourd'hui pour ce membre — ajoutez un repas dans l'onglet Saisie."}];
+  }
+  if(kcalP<60) msgs.push({type:"warn", text:`Apport énergétique faible (${kcalP}% de l'objectif). Pensez à ajouter une collation équilibrée.`});
+  else if(kcalP>130) msgs.push({type:"bad", text:`Apport énergétique élevé (${kcalP}% de l'objectif). Privilégier des portions plus légères au prochain repas.`});
+  else msgs.push({type:"good", text:`Apport énergétique dans une fourchette raisonnable (${kcalP}% de l'objectif).`});
+
+  const proteinP = pct(totals.p, targets.p);
+  if(proteinP<70) msgs.push({type:"warn", text:"Apport en protéines un peu bas — ajouter œufs, légumineuses, poisson ou viande maigre."});
+
+  const lipidKcal = totals.l*9;
+  const lipidShare = totals.kcal>0 ? Math.round(lipidKcal/totals.kcal*100) : 0;
+  if(lipidShare>40) msgs.push({type:"bad", text:`Les lipides représentent ${lipidShare}% des calories du jour — limiter fritures, beurre et pâtisseries.`});
+
+  const glucidesKcal = totals.g*4;
+  const sucreEntries = state.entries.filter(e=>e.member===memberId && e.date===todayStr() && e.type==="sucre");
+  if(sucreEntries.length>=2) msgs.push({type:"warn", text:"Plusieurs aliments sucrés consommés aujourd'hui — penser à compenser avec des fruits et légumes."});
+
+  if(memberId==="rourou" && proteinP>=70 && kcalP>=60 && kcalP<=130) msgs.push({type:"good", text:"Bon équilibre pour la croissance de Rourou aujourd'hui 👍"});
+
+  return msgs;
+}
+
+/* ============== RENDU PRINCIPAL ============== */
+function render(){
+  const main = document.getElementById("main");
+  if(currentTab==="accueil") main.innerHTML = renderAccueil();
+  else if(currentTab==="profils") main.innerHTML = renderProfils();
+  else if(currentTab==="journal") main.innerHTML = renderJournal();
+  else if(currentTab==="bilan") main.innerHTML = renderBilan();
+  else if(currentTab==="historique") main.innerHTML = renderHistorique();
+  attachHandlers();
+}
+
+/* ---------- ACCUEIL ---------- */
+function renderAccueil(){
+  const today = todayStr();
+  let cards = MEMBER_DEFS.map(m=>{
+    const ent = entriesFor(m.id, today);
+    const totals = sumMacros(ent);
+    const targets = state.members[m.id].targets;
+    const p = pct(totals.kcal, targets.kcal);
+    return `
+    <div class="card">
+      <h2>${m.emoji} ${m.label} <span class="num">${Math.round(totals.kcal)} / ${targets.kcal} kcal</span></h2>
+      <div class="bar-track"><div class="bar-fill" style="width:${p}%;background:${barColor(p)}"></div></div>
+      <div class="muted" style="margin-top:8px;">${ent.length} entrée(s) aujourd'hui · P ${Math.round(totals.p)}g · G ${Math.round(totals.g)}g · L ${Math.round(totals.l)}g</div>
+    </div>`;
+  }).join("");
+
+  const familyTotals = sumMacros(state.entries.filter(e=>e.date===today));
+
+  return `
+  <div class="card" style="background:linear-gradient(135deg, var(--green), var(--green-2));color:#fff;border:none;">
+    <h2 style="color:#fff;">🌿 Bonjour à tous les trois</h2>
+    <p class="muted" style="color:rgba(255,255,255,0.75);">Aujourd'hui, la famille a consommé <strong style="color:#fff;font-family:'JetBrains Mono',monospace;">${Math.round(familyTotals.kcal)} kcal</strong> au total.</p>
+  </div>
+  ${cards}
+  <div class="card">
+    <h2>✍️ Accès rapide</h2>
+    <div class="row">
+      <button class="btn" id="quickAdd">+ Ajouter un repas</button>
+      <button class="btn secondary" id="quickBilan">Voir la consolidation</button>
+    </div>
+  </div>`;
+}
+
+/* ---------- PROFILS & PRÉFÉRENCES ---------- */
+const FOOD_TYPES = [...new Set(FOOD_DB.map(f=>f.type))];
+
+function renderProfils(){
+  const m = state.members[currentMember];
+  const def = MEMBER_DEFS.find(d=>d.id===currentMember);
+  return `
+  <div class="card">
+    <h2>👤 Choisir un membre</h2>
+    ${memberPillsHTML(currentMember,"profils")}
+  </div>
+
+  <div class="card">
+    <h2>${def.emoji} Préférences de ${def.label}</h2>
+    <div class="field">
+      <label>Types d'aliments préférés</label>
+      <div class="chip-list" id="likedTypesChips"></div>
+      <select id="likedTypeSelect" style="margin-top:8px;">
+        <option value="">— Ajouter un type aimé —</option>
+        ${FOOD_TYPES.map(t=>`<option value="${t}">${t}</option>`).join("")}
+      </select>
+    </div>
+    <div class="field">
+      <label>Aliments / saveurs à éviter</label>
+      <textarea id="dislikesInput" placeholder="Ex : trop épicé, oignons crus, poisson...">${m.prefs.dislikes||""}</textarea>
+    </div>
+    <div class="field">
+      <label>Allergies / restrictions</label>
+      <textarea id="allergiesInput" placeholder="Ex : allergie aux fruits à coque, lactose...">${m.prefs.allergies||""}</textarea>
+    </div>
+    <div class="field">
+      <label>Recettes préférées</label>
+      <div class="chip-list" id="recipesChips"></div>
+      <div class="row" style="margin-top:8px;">
+        <input type="text" id="newRecipeInput" placeholder="Ex : Tajine de poulet aux olives">
+        <button class="btn secondary small" id="addRecipeBtn" style="flex:0 0 auto;">+ Ajouter</button>
+      </div>
+    </div>
+    <button class="btn" id="saveProfileBtn">Enregistrer les préférences</button>
+  </div>
+
+  <div class="card">
+    <h2>🎯 Objectifs journaliers de ${def.label}</h2>
+    <p class="muted">Valeurs indicatives — ajustez selon les conseils d'un professionnel de santé si besoin.</p>
+    <div class="row">
+      <div class="field"><label>Calories (kcal)</label><input type="number" id="t_kcal" value="${m.targets.kcal}"></div>
+      <div class="field"><label>Protéines (g)</label><input type="number" id="t_p" value="${m.targets.p}"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Glucides (g)</label><input type="number" id="t_g" value="${m.targets.g}"></div>
+      <div class="field"><label>Lipides (g)</label><input type="number" id="t_l" value="${m.targets.l}"></div>
+    </div>
+    <button class="btn secondary" id="saveTargetsBtn">Mettre à jour les objectifs</button>
+  </div>`;
+}
+
+/* ---------- JOURNAL (SAISIE) ---------- */
+function renderJournal(){
+  const def = MEMBER_DEFS.find(d=>d.id===journalMember);
+  const today = todayStr();
+  const ent = entriesFor(journalMember, today);
+  const totals = sumMacros(ent);
+  const targets = state.members[journalMember].targets;
+  const advices = adviceFor(journalMember, totals, targets);
+
+  return `
+  <div class="card">
+    <h2>🍽️ Pour qui est ce repas ?</h2>
+    ${memberPillsHTML(journalMember,"journal")}
+  </div>
+
+  <div class="card">
+    <h2>+ Nouvelle entrée — ${def.emoji} ${def.label}</h2>
+    <div class="row">
+      <div class="field" style="flex:2;">
+        <label>Aliment / plat</label>
+        <select id="foodSelect">
+          <option value="">— Choisir dans la base —</option>
+          ${FOOD_DB.map((f,i)=>`<option value="${i}">${f.n}</option>`).join("")}
+          <option value="custom">Autre (saisie manuelle)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Quantité (g)</label>
+        <input type="number" id="qtyInput" value="100" min="1">
+      </div>
+    </div>
+    <div id="customFoodFields" style="display:none;">
+      <div class="row">
+        <div class="field"><label>Nom du plat</label><input type="text" id="c_name"></div>
+        <div class="field"><label>Kcal /100g</label><input type="number" id="c_kcal" value="0"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Protéines /100g</label><input type="number" id="c_p" value="0"></div>
+        <div class="field"><label>Glucides /100g</label><input type="number" id="c_g" value="0"></div>
+        <div class="field"><label>Lipides /100g</label><input type="number" id="c_l" value="0"></div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Date</label><input type="date" id="dateInput" value="${today}"></div>
+    </div>
+    <button class="btn" id="addEntryBtn">Ajouter au journal</button>
+  </div>
+
+  <div class="card">
+    <h2>📈 Analyse du jour — ${def.label} <span class="num">${Math.round(totals.kcal)} kcal</span></h2>
+    ${metricBar("Calories", totals.kcal, targets.kcal, "kcal")}
+    ${metricBar("Protéines", totals.p, targets.p, "g")}
+    ${metricBar("Glucides", totals.g, targets.g, "g")}
+    ${metricBar("Lipides", totals.l, targets.l, "g")}
+    ${advices.map(a=>`<div class="advice ${a.type==='bad'?'bad':a.type==='good'?'good':''}">${a.text}</div>`).join("")}
+  </div>
+
+  <div class="card">
+    <h2>Repas d'aujourd'hui</h2>
+    ${ent.length? `<div class="entry-list">${ent.map(e=>`
+      <div class="entry">
+        <div>
+          <div class="name">${e.food}</div>
+          <div class="meta">${e.qty} g</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="kcal">${Math.round(e.kcal)} kcal</div>
+          <button class="btn danger" data-del="${e.id}">Suppr.</button>
+        </div>
+      </div>`).join("")}</div>` : `<div class="empty-state"><div class="glyph">🍴</div>Aucun repas saisi aujourd'hui pour ${def.label}.</div>`}
+  </div>`;
+}
+
+function metricBar(label,val,target,unit){
+  const p = pct(val,target);
+  return `<div class="metric">
+    <div class="top-line"><span class="label">${label}</span><span class="val">${Math.round(val)} / ${target} ${unit} (${p}%)</span></div>
+    <div class="bar-track"><div class="bar-fill" style="width:${p}%;background:${barColor(p)}"></div></div>
+  </div>`;
+}
+
+/* ---------- BILAN / CONSOLIDATION ---------- */
+function rangeDates(days){
+  const arr=[];
+  for(let i=0;i<days;i++){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    arr.push(d.toISOString().slice(0,10));
+  }
+  return arr;
+}
+
+function renderBilan(){
+  const period = window.__bilanPeriod || "7";
+  const days = parseInt(period,10);
+  const dates = rangeDates(days);
+
+  const rows = MEMBER_DEFS.map(m=>{
+    const ent = state.entries.filter(e=>e.member===m.id && dates.includes(e.date));
+    const totals = sumMacros(ent);
+    const avgKcal = ent.length? totals.kcal/days : 0;
+    const targets = state.members[m.id].targets;
+    return {m, totals, avgKcal, targets, count:ent.length};
+  });
+
+  const familyEnt = state.entries.filter(e=>dates.includes(e.date));
+  const familyTotals = sumMacros(familyEnt);
+
+  return `
+  <div class="card">
+    <h2>📊 Période d'analyse</h2>
+    <select id="periodSelect">
+      <option value="1" ${days===1?'selected':''}>Aujourd'hui</option>
+      <option value="7" ${days===7?'selected':''}>7 derniers jours</option>
+      <option value="30" ${days===30?'selected':''}>30 derniers jours</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <h2>👤 Par personne</h2>
+    <table class="consol">
+      <tr><th>Membre</th><th>Total kcal</th><th>Moy./jour</th><th>Protéines</th><th>Glucides</th><th>Lipides</th><th>Repas</th></tr>
+      ${rows.map(r=>`<tr>
+        <td class="name">${r.m.emoji} ${r.m.label}</td>
+        <td>${Math.round(r.totals.kcal)}</td>
+        <td>${Math.round(r.avgKcal)}</td>
+        <td>${Math.round(r.totals.p)}g</td>
+        <td>${Math.round(r.totals.g)}g</td>
+        <td>${Math.round(r.totals.l)}g</td>
+        <td>${r.count}</td>
+      </tr>`).join("")}
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>👨‍👩‍👧 Famille entière</h2>
+    ${metricBar("Calories cumulées", familyTotals.kcal, rows.reduce((s,r)=>s+r.targets.kcal,0)*days, "kcal")}
+    <div class="row" style="margin-top:10px;">
+      <div class="field"><label>Protéines totales</label><div class="mono" style="font-size:18px;font-weight:700;">${Math.round(familyTotals.p)} g</div></div>
+      <div class="field"><label>Glucides totaux</label><div class="mono" style="font-size:18px;font-weight:700;">${Math.round(familyTotals.g)} g</div></div>
+      <div class="field"><label>Lipides totaux</label><div class="mono" style="font-size:18px;font-weight:700;">${Math.round(familyTotals.l)} g</div></div>
+    </div>
+    <div class="advice" style="margin-top:14px;">
+      ${familyAdviceText(rows, days)}
+    </div>
+  </div>`;
+}
+
+function familyAdviceText(rows, days){
+  const overTarget = rows.filter(r=> r.avgKcal > r.targets.kcal*1.15);
+  const underTarget = rows.filter(r=> r.count>0 && r.avgKcal < r.targets.kcal*0.7);
+  if(rows.every(r=>r.count===0)) return "Aucune donnée sur cette période — commencez à saisir les repas dans l'onglet Saisie.";
+  let msg = `Sur les ${days} derniers jour(s), `;
+  if(overTarget.length) msg += `${overTarget.map(r=>r.m.label).join(" et ")} dépasse(nt) régulièrement l'objectif calorique. `;
+  if(underTarget.length) msg += `${underTarget.map(r=>r.m.label).join(" et ")} mange(nt) en-dessous de l'objectif — vérifier les apports. `;
+  if(!overTarget.length && !underTarget.length) msg += "l'équilibre énergétique de la famille semble globalement cohérent avec les objectifs fixés. 👍";
+  return msg;
+}
+
+/* ---------- HISTORIQUE ---------- */
+function renderHistorique(){
+  const filterMember = window.__histMember || "all";
+  let entries = [...state.entries].sort((a,b)=> b.date.localeCompare(a.date) || b.id - a.id);
+  if(filterMember!=="all") entries = entries.filter(e=>e.member===filterMember);
+
+  const grouped = {};
+  entries.forEach(e=>{ (grouped[e.date]=grouped[e.date]||[]).push(e); });
+
+  const groupsHTML = Object.keys(grouped).length ? Object.keys(grouped).map(date=>{
+    const dayEntries = grouped[date];
+    const totals = sumMacros(dayEntries);
+    return `<div class="card">
+      <h2>${fmtDateFR(date)} <span class="num">${Math.round(totals.kcal)} kcal</span></h2>
+      <div class="entry-list">
+        ${dayEntries.map(e=>{
+          const def = MEMBER_DEFS.find(d=>d.id===e.member);
+          return `<div class="entry">
+            <div>
+              <div class="name">${def.emoji} ${e.food}</div>
+              <div class="meta">${def.label} · ${e.qty} g</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="kcal">${Math.round(e.kcal)} kcal</div>
+              <button class="btn danger" data-del="${e.id}">Suppr.</button>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>`;
+  }).join("") : `<div class="card"><div class="empty-state"><div class="glyph">🗒️</div>Aucune entrée enregistrée encore.</div></div>`;
+
+  return `
+  <div class="card">
+    <h2>🗒️ Filtrer l'historique</h2>
+    <select id="histMemberSelect">
+      <option value="all" ${filterMember==="all"?'selected':''}>Toute la famille</option>
+      ${MEMBER_DEFS.map(m=>`<option value="${m.id}" ${filterMember===m.id?'selected':''}>${m.emoji} ${m.label}</option>`).join("")}
+    </select>
+    <div class="row" style="margin-top:12px;">
+      <button class="btn secondary" id="exportBtn">⬇️ Exporter (JSON)</button>
+      <button class="btn danger" id="clearAllBtn" style="flex:0 0 auto;">Effacer tout l'historique</button>
+    </div>
+  </div>
+  ${groupsHTML}`;
+}
+
+/* ============== HANDLERS ============== */
+function attachHandlers(){
+  // member pills (profils + journal)
+  document.querySelectorAll(".member-pill").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const group = btn.dataset.group;
+      if(group==="profils") currentMember = btn.dataset.member;
+      if(group==="journal") journalMember = btn.dataset.member;
+      render();
+    });
+  });
+
+  if(currentTab==="accueil"){
+    document.getElementById("quickAdd")?.addEventListener("click", ()=>{
+      currentTab="journal";
+      document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("active", b.dataset.tab==="journal"));
+      render();
+    });
+    document.getElementById("quickBilan")?.addEventListener("click", ()=>{
+      currentTab="bilan";
+      document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("active", b.dataset.tab==="bilan"));
+      render();
+    });
+  }
+
+  if(currentTab==="profils"){
+    renderChips();
+    document.getElementById("likedTypeSelect")?.addEventListener("change", (e)=>{
+      const val = e.target.value;
+      if(!val) return;
+      const arr = state.members[currentMember].prefs.likedTypes;
+      if(!arr.includes(val)) arr.push(val);
+      saveState(); render();
+    });
+    document.getElementById("addRecipeBtn")?.addEventListener("click", ()=>{
+      const inp = document.getElementById("newRecipeInput");
+      const val = inp.value.trim();
+      if(!val) return;
+      state.members[currentMember].prefs.favRecipes.push(val);
+      saveState(); render();
+    });
+    document.getElementById("saveProfileBtn")?.addEventListener("click", ()=>{
+      state.members[currentMember].prefs.dislikes = document.getElementById("dislikesInput").value;
+      state.members[currentMember].prefs.allergies = document.getElementById("allergiesInput").value;
+      saveState();
+      flashButton("saveProfileBtn","✓ Enregistré");
+    });
+    document.getElementById("saveTargetsBtn")?.addEventListener("click", ()=>{
+      const t = state.members[currentMember].targets;
+      t.kcal = parseFloat(document.getElementById("t_kcal").value)||t.kcal;
+      t.p = parseFloat(document.getElementById("t_p").value)||t.p;
+      t.g = parseFloat(document.getElementById("t_g").value)||t.g;
+      t.l = parseFloat(document.getElementById("t_l").value)||t.l;
+      saveState();
+      flashButton("saveTargetsBtn","✓ Objectifs mis à jour");
+    });
+  }
+
+  if(currentTab==="journal"){
+    const foodSelect = document.getElementById("foodSelect");
+    foodSelect?.addEventListener("change", ()=>{
+      document.getElementById("customFoodFields").style.display = foodSelect.value==="custom" ? "block":"none";
+    });
+    document.getElementById("addEntryBtn")?.addEventListener("click", addEntry);
+    document.querySelectorAll("[data-del]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const id = parseInt(btn.dataset.del,10);
+        state.entries = state.entries.filter(e=>e.id!==id);
+        saveState(); render();
+      });
+    });
+  }
+
+  if(currentTab==="bilan"){
+    document.getElementById("periodSelect")?.addEventListener("change", (e)=>{
+      window.__bilanPeriod = e.target.value; render();
+    });
+  }
+
+  if(currentTab==="historique"){
+    document.getElementById("histMemberSelect")?.addEventListener("change", (e)=>{
+      window.__histMember = e.target.value; render();
+    });
+    document.querySelectorAll("[data-del]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const id = parseInt(btn.dataset.del,10);
+        state.entries = state.entries.filter(e=>e.id!==id);
+        saveState(); render();
+      });
+    });
+    document.getElementById("exportBtn")?.addEventListener("click", exportData);
+    document.getElementById("clearAllBtn")?.addEventListener("click", ()=>{
+      if(confirm("Effacer définitivement tout l'historique des repas ? Cette action est irréversible.")){
+        state.entries = [];
+        saveState(); render();
+      }
+    });
+  }
+}
+
+function renderChips(){
+  const m = state.members[currentMember];
+  const likedTypesEl = document.getElementById("likedTypesChips");
+  if(likedTypesEl){
+    likedTypesEl.innerHTML = m.prefs.likedTypes.length ? m.prefs.likedTypes.map((t,i)=>
+      `<span class="chip">${t} <button data-rm-type="${i}">×</button></span>`).join("") : `<span class="muted">Aucun type sélectionné</span>`;
+    likedTypesEl.querySelectorAll("[data-rm-type]").forEach(b=>{
+      b.addEventListener("click", ()=>{
+        m.prefs.likedTypes.splice(parseInt(b.dataset.rmType,10),1);
+        saveState(); render();
+      });
+    });
+  }
+  const recipesEl = document.getElementById("recipesChips");
+  if(recipesEl){
+    recipesEl.innerHTML = m.prefs.favRecipes.length ? m.prefs.favRecipes.map((r,i)=>
+      `<span class="chip">${r} <button data-rm-recipe="${i}">×</button></span>`).join("") : `<span class="muted">Aucune recette enregistrée</span>`;
+    recipesEl.querySelectorAll("[data-rm-recipe]").forEach(b=>{
+      b.addEventListener("click", ()=>{
+        m.prefs.favRecipes.splice(parseInt(b.dataset.rmRecipe,10),1);
+        saveState(); render();
+      });
+    });
+  }
+}
+
+function addEntry(){
+  const foodSelect = document.getElementById("foodSelect");
+  const qty = parseFloat(document.getElementById("qtyInput").value)||0;
+  const date = document.getElementById("dateInput").value || todayStr();
+  if(qty<=0){ alert("Merci d'indiquer une quantité valide."); return; }
+
+  let entry;
+  if(foodSelect.value==="custom"){
+    const name = document.getElementById("c_name").value.trim();
+    if(!name){ alert("Merci de nommer le plat."); return; }
+    const kcal100 = parseFloat(document.getElementById("c_kcal").value)||0;
+    const p100 = parseFloat(document.getElementById("c_p").value)||0;
+    const g100 = parseFloat(document.getElementById("c_g").value)||0;
+    const l100 = parseFloat(document.getElementById("c_l").value)||0;
+    entry = {
+      id: Date.now(), member: journalMember, date, food:name, qty,
+      kcal: kcal100*qty/100, p:p100*qty/100, g:g100*qty/100, l:l100*qty/100, type:"custom"
+    };
+  } else if(foodSelect.value!==""){
+    const f = FOOD_DB[parseInt(foodSelect.value,10)];
+    entry = {
+      id: Date.now(), member: journalMember, date, food:f.n, qty,
+      kcal: f.kcal*qty/100, p:f.p*qty/100, g:f.g*qty/100, l:f.l*qty/100, type:f.type
+    };
+  } else {
+    alert("Merci de sélectionner un aliment.");
+    return;
+  }
+  state.entries.push(entry);
+  saveState();
+  render();
+}
+
+function flashButton(id, text){
+  const btn = document.getElementById(id);
+  if(!btn) return;
+  const original = btn.textContent;
+  btn.textContent = text;
+  setTimeout(()=>{ btn.textContent = original; }, 1500);
+}
+
+function exportData(){
+  const blob = new Blob([JSON.stringify(state,null,2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "carnet_famille_export.json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* init */
+window.__bilanPeriod = "7";
+window.__histMember = "all";
+
+document.getElementById("googleSignInBtn")?.addEventListener("click", ()=>{
+  document.getElementById("authError").textContent="";
+  if(!firebaseReady){
+    document.getElementById("authError").textContent = "Configuration Firebase manquante — voir les instructions dans le code (FIREBASE_CONFIG), ou utilisez l'app en mode local (un seul appareil) en fermant ce message.";
+    return;
+  }
+  const provider = new firebase.auth.GoogleAuthProvider();
+  fbAuth.signInWithPopup(provider).catch(err=>{
+    document.getElementById("authError").textContent = "Connexion impossible : " + err.message;
+  });
+});
+document.getElementById("joinFamilyBtn")?.addEventListener("click", ()=>{
+  const code = document.getElementById("familyCodeInput").value.trim().toLowerCase().replace(/\s+/g,"-");
+  if(!code){ alert("Merci d'indiquer un code famille."); return; }
+  familyCode = code;
+  startFamilySync();
+});
+document.getElementById("signOutBtn")?.addEventListener("click", ()=>{
+  if(fbAuth) fbAuth.signOut();
+  localStorage.removeItem("carnet_family_code");
+  familyCode = null;
+  if(fbUnsub) fbUnsub();
+});
+document.getElementById("syncPill")?.addEventListener("click", ()=>{
+  if(confirm("Se déconnecter de la synchronisation et changer de code famille ?")){
+    localStorage.removeItem("carnet_family_code");
+    familyCode = null;
+    if(fbUnsub) fbUnsub();
+    showAuthStep2();
+  }
+});
+
+if(firebaseReady){
+  initFirebase();
+} else {
+  // Pas de configuration Firebase : mode 100% local sur cet appareil uniquement
+  document.getElementById("authGate").style.display="none";
+  document.getElementById("app").style.display="flex";
+  setSyncPill("💾 Mode local (non synchronisé)", true);
+  render();
+}
+
+/* Service Worker réel (fichier sw.js) pour usage hors-ligne (PWA installable) */
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

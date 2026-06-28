@@ -1,0 +1,17 @@
+{
+  "name": "Le Carnet — Famille",
+  "short_name": "Le Carnet",
+  "description": "Carnet alimentaire familial : préférences, analyse nutritionnelle, consolidation et historique.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2F3E2E",
+  "theme_color": "#2F3E2E",
+  "lang": "fr",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

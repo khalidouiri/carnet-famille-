@@ -1,0 +1,43 @@
+# Le Carnet — Obtenir un fichier .apk installable
+
+Ce dossier contient une mini application web (index.html + manifest.json + icônes + sw.js).
+Pour obtenir un vrai fichier .apk à installer sur Android, suivez ces 2 étapes (gratuites, ~15 minutes la première fois).
+
+## Étape 1 — Mettre l'app en ligne (GitHub Pages, gratuit)
+
+1. Créez un compte sur https://github.com si vous n'en avez pas.
+2. Cliquez "New repository" → nommez-le par ex. `carnet-famille` → Public → Create repository.
+3. Cliquez "uploading an existing file" et déposez TOUS les fichiers de ce dossier
+   (index.html, manifest.json, sw.js, icon-192.png, icon-512.png, icon-512-maskable.png).
+4. Allez dans l'onglet "Settings" du dépôt → "Pages" (menu de gauche) → Source : "Deploy from a branch" →
+   Branch : main / (root) → Save.
+5. Après ~1 minute, votre app est en ligne à une adresse du type :
+   https://VOTRE-PSEUDO.github.io/carnet-famille/
+   (notez bien cette adresse, elle servira pour l'étape 2 et pour configurer Firebase si besoin)
+
+## Étape 2 — Générer le .apk avec PWABuilder (gratuit, officiel)
+
+1. Allez sur https://www.pwabuilder.com
+2. Collez votre adresse GitHub Pages (ex. https://VOTRE-PSEUDO.github.io/carnet-famille/) → "Start".
+3. PWABuilder analyse votre app (manifeste + icônes déjà prêts, ça devrait afficher de bons scores).
+4. Cliquez "Package for stores" → choisissez "Android".
+5. Laissez les options par défaut (ou cochez "Generate signing key" pour un APK signé automatiquement).
+6. Cliquez "Download" → vous recevez un fichier .zip contenant le .apk signé.
+
+## Étape 3 — Installer sur les téléphones Android
+
+1. Transférez le fichier .apk sur chaque téléphone (mail, Drive, câble...).
+2. Ouvrez le fichier → Android demande d'autoriser "Installer des apps inconnues" pour cette source → Autoriser.
+3. Installez → l'icône "Le Carnet" apparaît sur l'écran d'accueil comme une app normale.
+
+## Important pour la synchronisation entre téléphones
+
+Si vous voulez activer la synchronisation Google (voir message précédent), faites-le AVANT de générer
+le .apk : remplissez `FIREBASE_CONFIG` dans index.html, puis ré-uploadez ce fichier modifié sur GitHub
+avant l'étape 2. Sinon l'app fonctionnera en mode local sur chaque téléphone (non synchronisé).
+
+## Mettre à jour l'app plus tard
+
+Pour toute modification future (nouvelles fonctionnalités, corrections) : remplacez index.html sur GitHub
+avec la nouvelle version, c'est tout — pas besoin de régénérer un nouveau .apk à chaque fois si l'app
+reste accessible en ligne, car le .apk est juste une coquille qui charge votre page web.
